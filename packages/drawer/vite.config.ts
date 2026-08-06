@@ -22,7 +22,7 @@ export default defineConfig({
   },
   build: {
     lib: {
-      name: 'drawer',
+      name: '@seacoastpartners/drawer',
       fileName: 'index',
       entry: resolve(__dirname, 'src/index.ts'),
     },

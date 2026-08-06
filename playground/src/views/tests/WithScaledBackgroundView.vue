@@ -6,7 +6,7 @@ import {
   DrawerRoot,
   DrawerTitle,
   DrawerTrigger,
-} from 'drawer'
+} from '@seacoastpartners/drawer'
 </script>
 
 <template>

@@ -6,7 +6,7 @@ import {
   DrawerRoot,
   DrawerTitle,
   DrawerTrigger,
-} from 'drawer'
+} from '@seacoastpartners/drawer'
 import { ref } from 'vue'
 
 const open = ref<boolean>(false)

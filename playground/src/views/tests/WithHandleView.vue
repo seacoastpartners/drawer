@@ -8,7 +8,7 @@ import {
   DrawerRoot,
   DrawerTitle,
   DrawerTrigger,
-} from 'drawer'
+} from '@seacoastpartners/drawer'
 
 import { computed, ref } from 'vue'
 

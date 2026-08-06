@@ -7,7 +7,7 @@ import {
   DrawerRoot,
   DrawerTitle,
   DrawerTrigger,
-} from 'drawer'
+} from '@seacoastpartners/drawer'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import DrawerContentWrapper from '../../components/DrawerContent.vue'

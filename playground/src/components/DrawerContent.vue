@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DrawerContent, type DrawerDirection } from 'drawer'
+import { DrawerContent, type DrawerDirection } from '@seacoastpartners/drawer'
 
 const props = withDefaults(defineProps<{
   direction: DrawerDirection

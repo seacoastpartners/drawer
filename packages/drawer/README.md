@@ -23,7 +23,7 @@ yarn add drawer
 
 ```vue
 <script setup lang="ts">
-import { DrawerContent, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTrigger } from 'drawer'
+import { DrawerContent, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTrigger } from '@seacoastpartners/drawer'
 </script>
 
 <template>
