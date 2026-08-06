@@ -1,7 +1,7 @@
 {
   "name": "@seacoastpartners/drawer",
   "type": "module",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "repository": "https://github.com/seacoastpartners/drawer",
   "keywords": [
     "vue",
