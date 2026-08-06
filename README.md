@@ -32,7 +32,9 @@ import { DrawerContent, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTrigger }
     <DrawerPortal>
       <DrawerOverlay />
       <DrawerContent>
-        <p>Content</p>
+        <div data-vaul-no-drag>
+          <p>Scrollable content...</p>
+        </div>
       </DrawerContent>
     </DrawerPortal>
   </DrawerRoot>
