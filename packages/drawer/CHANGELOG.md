@@ -1,5 +1,11 @@
 # drawer
 
+## 0.4.3
+
+### Patch Changes
+
+- a210bf1: Fix scrolling in drawer
+
 ## 0.4.2
 
 ### Patch Changes
