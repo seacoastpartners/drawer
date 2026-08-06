@@ -303,13 +303,13 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
       if (element.scrollHeight > element.clientHeight) {
         if (element.scrollTop !== 0) {
           lastTimeDragPrevented.value = new Date()
-
           // The element is scrollable and not scrolled to the top, so don't drag
           return false
         }
 
-        if (element.getAttribute('role') === 'dialog')
+        if (element.getAttribute('role') === 'dialog') {
           return true
+        }
       }
 
       // Move up to the parent element
@@ -595,6 +595,7 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   watch(isOpen, (o) => {
     if (o) {
       openTime.value = new Date()
+      hasBeenOpened.value = true
     }
     emitOpenChange(o)
   }, { immediate: true })

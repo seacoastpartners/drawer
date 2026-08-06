@@ -41,6 +41,7 @@ export function usePositionFixed(options: PositionFixedOptions) {
       // Update the dom inside an animation frame
       const { scrollX, innerHeight } = window
 
+      document.documentElement.style.setProperty('overscroll-behavior', 'none')
       document.body.style.setProperty('position', 'fixed', 'important')
       Object.assign(document.body.style, {
         top: `${-scrollPos.value}px`,
@@ -73,6 +74,7 @@ export function usePositionFixed(options: PositionFixedOptions) {
       const x = -Number.parseInt(document.body.style.left, 10)
 
       // Restore styles
+      document.documentElement.style.removeProperty('overscroll-behavior')
       Object.assign(document.body.style, previousBodyPosition)
 
       window.requestAnimationFrame(() => {

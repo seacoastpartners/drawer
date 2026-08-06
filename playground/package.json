@@ -13,7 +13,7 @@
     "test": "pnpm run test:e2e"
   },
   "dependencies": {
-    "drawer": "workspace:*",
+    "@seacoastpartners/drawer": "workspace:*",
     "reka-ui": "^2.0.0",
     "vue": "^3.4.5",
     "vue-router": "4"

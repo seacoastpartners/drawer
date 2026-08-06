@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DialogRoot } from 'reka-ui'
 import { useVModel } from '@vueuse/core'
-import { type WritableComputedRef, computed, toRefs } from 'vue'
+import { type WritableComputedRef, computed, toRefs, watch } from 'vue'
 import { provideDrawerRootContext } from './context'
 import {
   type DrawerRootEmits,
@@ -78,10 +78,7 @@ function handleOpenChange(o: boolean) {
   }
   isOpen.value = o
 
-  if (o) {
-    hasBeenOpened.value = true
-  }
-  else {
+  if (!o) {
     closeDrawer()
   }
 }
