@@ -1,6 +1,8 @@
-# Vaul Vue
+# Drawer
 
-Vaul Vue is an unstyled drawer component for Vue that can be used as a Dialog replacement on tablet and mobile devices.
+> Unstyled drawer component for Vue
+
+This drawer component can be used as a Dialog replacement on tablet and mobile devices.
 It uses [Reka UI's Dialog primitive](https://www.reka-ui.com/docs/components/dialog) under the hood and is a feature complete port of [Emil Kowalski's Vaul library](https://github.com/emilkowalski/vaul) (built for React).
 
 ## Installation
