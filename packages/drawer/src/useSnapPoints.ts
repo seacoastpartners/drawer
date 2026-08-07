@@ -49,17 +49,17 @@ export function useSnapPoints({
   const isLastSnapPoint = computed(
     () =>
       (snapPoints.value
-      && activeSnapPoint.value === snapPoints.value[snapPoints.value.length - 1])
+        && activeSnapPoint.value === snapPoints.value[snapPoints.value.length - 1])
       ?? null,
   )
 
   const shouldFade = computed(
     () =>
       (snapPoints.value
-      && snapPoints.value.length > 0
-      && (fadeFromIndex?.value || fadeFromIndex?.value === 0)
-      && !Number.isNaN(fadeFromIndex?.value)
-      && snapPoints.value[fadeFromIndex?.value ?? -1] === activeSnapPoint.value)
+        && snapPoints.value.length > 0
+        && (fadeFromIndex?.value || fadeFromIndex?.value === 0)
+        && !Number.isNaN(fadeFromIndex?.value)
+        && snapPoints.value[fadeFromIndex?.value ?? -1] === activeSnapPoint.value)
       || !snapPoints.value,
   )
 
@@ -143,8 +143,9 @@ export function useSnapPoints({
           snapPointsOffset.value
           && newIndex !== -1
           && typeof snapPointsOffset.value[newIndex] === 'number'
-        )
+        ) {
           snapToPoint(snapPointsOffset.value[newIndex])
+        }
       }
     },
     {
@@ -166,10 +167,10 @@ export function useSnapPoints({
     if (fadeFromIndex.value === undefined)
       return
 
-    const currentPosition
-    = direction.value === 'bottom' || direction.value === 'right'
+    const currentPosition = direction.value === 'bottom' || direction.value === 'right'
       ? (activeSnapPointOffset.value ?? 0) - draggedDistance
       : (activeSnapPointOffset.value ?? 0) + draggedDistance
+
     const isOverlaySnapPoint = activeSnapPointIndex.value === fadeFromIndex.value - 1
     const isFirst = activeSnapPointIndex.value === 0
     const hasDraggedUp = draggedDistance > 0
@@ -181,9 +182,12 @@ export function useSnapPoints({
     }
 
     if (velocity > 2 && !hasDraggedUp) {
-      if (dismissible)
+      if (dismissible) {
         closeDrawer()
-      else snapToPoint(snapPointsOffset.value[0]) // snap to initial point
+      }
+      else {
+        snapToPoint(snapPointsOffset.value[0]) // snap to initial point
+      }
       return
     }
 
@@ -224,19 +228,21 @@ export function useSnapPoints({
   }
 
   function onDrag({ draggedDistance }: { draggedDistance: number }) {
-    if (activeSnapPointOffset.value === null)
+    if (activeSnapPointOffset.value === null) {
       return
-    const newValue
-    = direction.value === 'bottom' || direction.value === 'right'
+    }
+    const newValue = direction.value === 'bottom' || direction.value === 'right'
       ? activeSnapPointOffset.value - draggedDistance
       : activeSnapPointOffset.value + draggedDistance
 
     // Don't do anything if we exceed the last(biggest) snap point
-    if ((direction.value === 'bottom' || direction.value === 'right') && newValue < snapPointsOffset.value[snapPointsOffset.value.length - 1])
+    if ((direction.value === 'bottom' || direction.value === 'right') && newValue < snapPointsOffset.value[snapPointsOffset.value.length - 1]) {
       return
+    }
 
-    if ((direction.value === 'top' || direction.value === 'left') && newValue > snapPointsOffset.value[snapPointsOffset.value.length - 1])
+    if ((direction.value === 'top' || direction.value === 'left') && newValue > snapPointsOffset.value[snapPointsOffset.value.length - 1]) {
       return
+    }
 
     set(drawerRef.value?.$el, {
       transform: isVertical(direction.value) ? `translate3d(0, ${newValue}px, 0)` : `translate3d(${newValue}px, 0, 0)`,
@@ -249,8 +255,9 @@ export function useSnapPoints({
       || typeof activeSnapPointIndex.value !== 'number'
       || !snapPointsOffset.value
       || fadeFromIndex.value === undefined
-    )
+    ) {
       return null
+    }
 
     // If this is true we are dragging to a snap point that is supposed to have an overlay
     const isOverlaySnapPoint = activeSnapPointIndex.value === fadeFromIndex.value - 1
@@ -275,7 +282,7 @@ export function useSnapPoints({
       ? snapPointsOffset.value[targetSnapPointIndex]
       - snapPointsOffset.value[targetSnapPointIndex - 1]
       : snapPointsOffset.value[targetSnapPointIndex + 1]
-      - snapPointsOffset.value[targetSnapPointIndex]
+        - snapPointsOffset.value[targetSnapPointIndex]
 
     const percentageDragged = absDraggedDistance / Math.abs(snapPointDistance)
 

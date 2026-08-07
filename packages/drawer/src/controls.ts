@@ -187,10 +187,7 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   const pointerStart = ref(0)
   const keyboardIsOpen = ref(false)
 
-  const previousDiffFromInitial = ref(0)
-
   const drawerRef = ref<ComponentPublicInstance | null>(null)
-  const initialDrawerHeight = ref(0)
   const drawerHeightRef = computed(() => drawerRef.value?.$el.getBoundingClientRect().height || 0)
 
   const directionMultiplier = computed(() => direction.value === 'bottom' || direction.value === 'right' ? 1 : -1)
@@ -205,17 +202,6 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   const hasSnapPoints = computed(() => snapPoints && (snapPoints.value?.length ?? 0) > 0)
 
   const handleRef = ref<ComponentPublicInstance | null>(null)
-
-  // const onCloseProp = ref<(() => void) | undefined>(undefined)
-  // const onOpenChangeProp = ref<((open: boolean) => void) | undefined>(undefined)
-  // const onDragProp = ref<((event: PointerEvent, percentageDragged: number) => void) | undefined>(
-  //   undefined
-  // )
-  // const onReleaseProp = ref<((event: PointerEvent, open: boolean) => void) | undefined>(undefined)
-
-  // const fadeFromIndex = ref(
-  //   props.fadeFromIndex ?? (snapPoints.value && snapPoints.value.length - 1)
-  // )
 
   const {
     activeSnapPointIndex,
@@ -240,7 +226,7 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
       openTime.value = new Date()
   }
 
-  const { restorePositionSetting } = usePositionFixed({
+  usePositionFixed({
     isOpen,
     modal,
     nested,
@@ -254,31 +240,37 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   }
 
   function shouldDrag(el: EventTarget | null, isDraggingInDirection: boolean) {
-    if (!el)
+    if (!el) {
       return false
+    }
     let element = el as HTMLElement
     const highlightedText = window.getSelection()?.toString()
     const swipeAmount = drawerRef.value ? getTranslate(drawerRef.value.$el, direction.value) : null
     const date = new Date()
 
-    if (element.hasAttribute('data-vaul-no-drag') || element.closest('[data-vaul-no-drag]'))
+    if (element.hasAttribute('data-vaul-no-drag') || element.closest('[data-vaul-no-drag]')) {
       return false
+    }
 
-    if (direction.value === 'right' || direction.value === 'left')
+    if (direction.value === 'right' || direction.value === 'left') {
       return true
+    }
 
     // Allow scrolling when animating
-    if (openTime.value && date.getTime() - openTime.value.getTime() < 500)
+    if (openTime.value && date.getTime() - openTime.value.getTime() < 500) {
       return false
+    }
 
     if (swipeAmount !== null) {
-      if (direction.value === 'bottom' ? swipeAmount > 0 : swipeAmount < 0)
+      if (direction.value === 'bottom' ? swipeAmount > 0 : swipeAmount < 0) {
         return true
+      }
     }
 
     // Don't drag if there's highlighted text
-    if (highlightedText && highlightedText.length > 0)
+    if (highlightedText && highlightedText.length > 0) {
       return false
+    }
 
     // Disallow dragging if drawer was scrolled within `scrollLockTimeout`
     if (
@@ -320,54 +312,75 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
     return true
   }
 
+  function onTouchMove(e: TouchEvent) {
+    if (isAllowedToDrag.value) {
+      e.preventDefault()
+    }
+  }
+
+  function cleanupTouchMove(event: PointerEvent) {
+    ;(event.target as HTMLElement)?.removeEventListener('touchmove', onTouchMove)
+  }
+
   function onPress(event: PointerEvent) {
-    if (!dismissible.value && !snapPoints.value)
+    if (!dismissible.value && !snapPoints.value) {
       return
-    if (drawerRef.value && !drawerRef.value.$el.contains(event.target as Node))
+    }
+    if (drawerRef.value && !drawerRef.value.$el.contains(event.target as Node)) {
       return
+    }
+
     isDragging.value = true
     dragStartTime.value = new Date()
 
-    ;(event.target as HTMLElement).setPointerCapture(event.pointerId)
+    const el = event.target as HTMLElement
+    el.setPointerCapture(event.pointerId)
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('pointerup', cleanupTouchMove, { once: true })
+    el.addEventListener('pointercancel', cleanupTouchMove, { once: true })
+    el.addEventListener('lostpointercapture', cleanupTouchMove, { once: true })
+
     pointerStart.value = vertical.value ? event.clientY : event.clientX
   }
 
   function onDrag(event: PointerEvent) {
-    if (!drawerRef.value)
+    if (!drawerRef.value) {
       return
+    }
 
     // We need to know how much of the drawer has been dragged in percentages so that we can transform background accordingly
     if (isDragging.value) {
-      const draggedDistance
-        = (pointerStart.value - (vertical.value ? event.clientY : event.clientX)) * directionMultiplier.value
+      const draggedDistance = (pointerStart.value - (vertical.value ? event.clientY : event.clientX)) * directionMultiplier.value
       const isDraggingInDirection = draggedDistance > 0
 
       // Pre condition for disallowing dragging in the close direction.
       const noCloseSnapPointsPreCondition = snapPoints.value && !dismissible.value && !isDraggingInDirection
 
       // Disallow dragging down to close when first snap point is the active one and dismissible prop is set to false.
-      if (noCloseSnapPointsPreCondition && activeSnapPointIndex.value === 0)
+      if (noCloseSnapPointsPreCondition && activeSnapPointIndex.value === 0) {
         return
+      }
 
       // We need to capture last time when drag with scroll was triggered and have a timeout between
       const absDraggedDistance = Math.abs(draggedDistance)
-      const wrapper
-      = (document.querySelector('[data-vaul-drawer-wrapper]') as HTMLElement)
-        || (document.querySelector('[vaul-drawer-wrapper]') as HTMLElement)
+      const wrapper = (document.querySelector('[data-vaul-drawer-wrapper]') as HTMLElement) || (document.querySelector('[vaul-drawer-wrapper]') as HTMLElement)
 
       // Calculate the percentage dragged, where 1 is the closed position
       let percentageDragged = absDraggedDistance / drawerHeightRef.value
       const snapPointPercentageDragged = getSnapPointsPercentageDragged(absDraggedDistance, isDraggingInDirection)
 
-      if (snapPointPercentageDragged !== null)
+      if (snapPointPercentageDragged !== null) {
         percentageDragged = snapPointPercentageDragged
+      }
 
       // Disallow close dragging beyond the smallest snap point.
-      if (noCloseSnapPointsPreCondition && percentageDragged >= 1)
+      if (noCloseSnapPointsPreCondition && percentageDragged >= 1) {
         return
+      }
 
-      if (!isAllowedToDrag.value && !shouldDrag(event.target, isDraggingInDirection))
+      if (!isAllowedToDrag.value && !shouldDrag(event.target, isDraggingInDirection)) {
         return
+      }
       drawerRef?.value?.$el.classList.add(DRAG_CLASS)
       // If shouldDrag gave true once after pressing down on the drawer, we set isAllowedToDrag to true and it will remain true until we let go, there's no reason to disable dragging mid way, ever, and that's the solution to it
       isAllowedToDrag.value = true
@@ -379,8 +392,9 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
         transition: 'none',
       })
 
-      if (snapPoints.value)
+      if (snapPoints.value) {
         onDragSnapPoints({ draggedDistance })
+      }
 
       // Run this only if snapPoints are not defined or if we are at the last snap point (highest one)
       if (isDraggingInDirection && !snapPoints.value) {
@@ -399,10 +413,7 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
 
       const opacityValue = 1 - percentageDragged
 
-      if (
-        shouldFade.value
-        || (fadeFromIndex.value && activeSnapPointIndex.value === fadeFromIndex.value - 1)
-      ) {
+      if (shouldFade.value || (fadeFromIndex.value && activeSnapPointIndex.value === fadeFromIndex.value - 1)) {
         emitDrag(percentageDragged)
 
         set(
@@ -448,11 +459,11 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   }
 
   function resetDrawer() {
-    if (!drawerRef.value)
+    if (!drawerRef.value) {
       return
-    const wrapper
-    = (document.querySelector('[data-vaul-drawer-wrapper]') as HTMLElement)
-      || (document.querySelector('[vaul-drawer-wrapper]') as HTMLElement)
+    }
+
+    const wrapper = (document.querySelector('[data-vaul-drawer-wrapper]') as HTMLElement) || (document.querySelector('[vaul-drawer-wrapper]') as HTMLElement)
 
     const currentSwipeAmount = getTranslate(drawerRef.value.$el, direction.value)
 
@@ -492,16 +503,19 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   }
 
   function closeDrawer(fromWithin?: boolean) {
-    if (!drawerRef.value)
+    if (!drawerRef.value) {
       return
+    }
 
     emitClose()
-    if (!fromWithin)
+    if (!fromWithin) {
       isOpen.value = false
+    }
 
     window.setTimeout(() => {
-      if (snapPoints.value)
+      if (snapPoints.value) {
         activeSnapPoint.value = snapPoints.value[0]
+      }
     }, TRANSITIONS.DURATION * 1000) // seconds to ms
   }
 
@@ -525,8 +539,9 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   })
 
   function onRelease(event: PointerEvent) {
-    if (!isDragging.value || !drawerRef.value)
+    if (!isDragging.value || !drawerRef.value) {
       return
+    }
 
     drawerRef.value.$el.classList.remove(DRAG_CLASS)
     isAllowedToDrag.value = false
@@ -534,11 +549,13 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
     dragEndTime.value = new Date()
     const swipeAmount = getTranslate(drawerRef.value.$el, direction.value)
 
-    if (!shouldDrag(event.target, false) || !swipeAmount || Number.isNaN(swipeAmount))
+    if (!shouldDrag(event.target, false) || !swipeAmount || Number.isNaN(swipeAmount)) {
       return
+    }
 
-    if (dragStartTime.value === null)
+    if (dragStartTime.value === null) {
       return
+    }
 
     const timeTaken = dragEndTime.value.getTime() - dragStartTime.value.getTime()
     const distMoved = pointerStart.value - (vertical.value ? event.clientY : event.clientX)
@@ -588,8 +605,8 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
       return
     }
 
-    emitRelease(true)
     resetDrawer()
+    emitRelease(true)
   }
 
   watch(isOpen, (o) => {
@@ -605,8 +622,9 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
     const scale = o ? (dim - NESTED_DISPLACEMENT_SCALE) / dim : 1
     const translate = o ? -1 * nestedDisplacement.value : 0
 
-    if (nestedOpenChangeTimer.value)
+    if (nestedOpenChangeTimer.value) {
       window.clearTimeout(nestedOpenChangeTimer.value)
+    }
 
     set(drawerRef.value?.$el, {
       transition: `transform ${TRANSITIONS.DURATION}s cubic-bezier(${TRANSITIONS.EASE.join(',')})`,
@@ -629,8 +647,9 @@ export function useDrawer(props: UseDrawerProps & DialogEmitHandlers): DrawerRoo
   }
 
   function onNestedDrag(percentageDragged: number) {
-    if (percentageDragged < 0)
+    if (percentageDragged < 0) {
       return
+    }
 
     const initialDim = vertical.value ? window.innerHeight : window.innerWidth
     const initialScale = (initialDim - NESTED_DISPLACEMENT_SCALE) / initialDim
