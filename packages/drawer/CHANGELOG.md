@@ -1,5 +1,11 @@
 # drawer
 
+## 0.4.4
+
+### Patch Changes
+
+- dd66a75: Prevent drag and stick when overscrolling inner container
+
 ## 0.4.3
 
 ### Patch Changes
